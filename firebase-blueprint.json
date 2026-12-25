@@ -1,0 +1,579 @@
+{
+  "entities": {
+    "Exam": {
+      "title": "Exam",
+      "description": "TNPSC examination group definition (Group 1, Group 2/2A, Group 4/VAO).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Short exam identifier (e.g., g1, g2, g4).",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "num": {
+          "type": "string",
+          "description": "Roman numeral label for the exam.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "en": {
+          "type": "string",
+          "description": "English exam title.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ta": {
+          "type": "string",
+          "description": "Tamil exam title.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display sort order."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the exam is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["id", "num", "en", "ta", "order", "isActive", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "TNPSC syllabus subject across exams.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Subject code (e.g., sci, pol, law).",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "en": {
+          "type": "string",
+          "description": "English subject name.",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "ta": {
+          "type": "string",
+          "description": "Tamil subject name.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "path": {
+          "type": "string",
+          "description": "SVG path data for the subject icon.",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "examIds": {
+          "type": "array",
+          "description": "Bounded list of exam IDs containing this subject (max 10)."
+        },
+        "order": {
+          "type": "integer",
+          "description": "Display sort order."
+        },
+        "questionCount": {
+          "type": "integer",
+          "description": "Active question count in this subject."
+        },
+        "pyqCount": {
+          "type": "integer",
+          "description": "Previous-year question count in this subject."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the subject is active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "en", "ta", "path", "examIds", "order", "questionCount", "pyqCount", "isActive", "createdAt", "updatedAt"]
+    },
+    "Topic": {
+      "title": "Topic",
+      "description": "Syllabus unit and topic belonging to a subject.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "description": "Numeric topic ID."
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "unitIndex": {
+          "type": "integer"
+        },
+        "unitEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "unitTa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "ta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "pyqCount": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "subjectId", "unitIndex", "unitEn", "unitTa", "en", "ta", "questionCount", "pyqCount", "isActive", "createdAt", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Bilingual (English + Tamil) TNPSC multiple-choice question with options and explanation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "topicId": {
+          "type": "integer"
+        },
+        "subjectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD"]
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "ta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 6000
+        },
+        "options": {
+          "type": "array",
+          "description": "Bounded array of 2 to 6 answer option objects."
+        },
+        "expEn": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "expTa": {
+          "type": "string",
+          "maxLength": 6000
+        },
+        "memoryTipEn": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "memoryTipTa": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "samacheerRef": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "pyqYear": {
+          "type": "integer"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "flagCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "code", "topicId", "subjectId", "difficulty", "en", "ta", "options", "isActive", "flagCount", "createdAt", "updatedAt"]
+    },
+    "CatalogMeta": {
+      "title": "CatalogMeta",
+      "description": "Sentinel document recording loaded catalog counts and sync timestamp.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean"
+        },
+        "examCount": {
+          "type": "integer"
+        },
+        "subjectCount": {
+          "type": "integer"
+        },
+        "topicCount": {
+          "type": "integer"
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "sourceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "seededByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["seeded", "examCount", "subjectCount", "topicCount", "questionCount", "sourceLabel", "seededByUid", "createdAt", "updatedAt"]
+    },
+    "AdminGrant": {
+      "title": "AdminGrant",
+      "description": "Server-verified administrator allowlist record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User learning preferences, stats, and target exam (PII isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "displayLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "targetExamId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "languageMode": {
+          "type": "string",
+          "enum": ["EN", "TA", "BOTH"]
+        },
+        "timerDefault": {
+          "type": "boolean"
+        },
+        "defaultQuestionCount": {
+          "type": "integer"
+        },
+        "revealAfterAnswer": {
+          "type": "boolean"
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "quizzesDone": {
+          "type": "integer"
+        },
+        "totalQuestionsAttempted": {
+          "type": "integer"
+        },
+        "totalCorrect": {
+          "type": "integer"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "missedQuestionIds": {
+          "type": "array",
+          "description": "Bounded list of up to 200 missed question IDs for revision mode."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayLabel",
+        "languageMode",
+        "timerDefault",
+        "defaultQuestionCount",
+        "revealAfterAnswer",
+        "darkMode",
+        "streakDays",
+        "quizzesDone",
+        "totalQuestionsAttempted",
+        "totalCorrect",
+        "missedQuestionIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for user contact details.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "mobile": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Completed quiz attempt record owned by a user.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "subjectId": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "topicId": {
+          "type": "integer"
+        },
+        "quizType": {
+          "type": "string",
+          "enum": ["DAILY_CHALLENGE", "PRACTICE", "MOCK_TEST", "TOPIC_TEST", "REVISION", "PYQ"]
+        },
+        "total": {
+          "type": "integer"
+        },
+        "correct": {
+          "type": "integer"
+        },
+        "wrong": {
+          "type": "integer"
+        },
+        "skipped": {
+          "type": "integer"
+        },
+        "accuracyPct": {
+          "type": "integer"
+        },
+        "timeTakenSecs": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["COMPLETED"]
+        },
+        "examEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "examTa": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subjectEn": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "subjectTa": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "topicEn": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "topicTa": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "userId",
+        "examId",
+        "quizType",
+        "total",
+        "correct",
+        "wrong",
+        "skipped",
+        "accuracyPct",
+        "timeTakenSecs",
+        "status",
+        "examEn",
+        "examTa",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "TNPSC exam groups catalog."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "TNPSC syllabus subjects catalog."
+    },
+    "/topics/{topicId}": {
+      "schema": { "$ref": "#/entities/Topic" },
+      "description": "TNPSC syllabus topics and unit groupings."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Bilingual TNPSC question bank (214+ questions including APPGR-II/2025)."
+    },
+    "/meta/{metaId}": {
+      "schema": { "$ref": "#/entities/CatalogMeta" },
+      "description": "Catalog synchronization status sentinel documents."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminGrant" },
+      "description": "Administrator allowlist documents."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User learning preferences and aggregated progress stats."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "User PII (fullName, email, mobile) isolated from non-owners."
+    },
+    "/users/{userId}/attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "User quiz attempts history."
+    }
+  }
+}

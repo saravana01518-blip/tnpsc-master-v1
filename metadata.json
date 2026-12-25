@@ -1,0 +1,6 @@
+{
+  "name": "TNPSC Master",
+  "description": "Bilingual (English & Tamil) TNPSC Group 1, Group 2, and Group 4 exam preparation platform with syllabus tracking, practice quizzes, and progress analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
