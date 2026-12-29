@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
+import csvParser from 'csv-parser';
 import { APPGR_II_2025_PART_A } from '../seeds/appgrIi2025PartA.js';
 import { APPGR_II_2025_PART_B } from '../seeds/appgrIi2025PartB.js';
 import { CCSE_2026_PART_AB } from '../seeds/ccse2026PartAB.js';
@@ -81,6 +82,13 @@ export const SUBJECTS = [
     ta: 'பொது ஆங்கிலம்',
     path: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 19.5zM9 7h6M9 11h4',
   },
+  {
+    id: 'tam',
+    examIds: ['g4'],
+    en: 'General Tamil',
+    ta: 'பொதுத் தமிழ்',
+    path: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h14v18H6.5A2.5 2.5 0 0 1 4 19.5zM8 8h8M8 12h6',
+  },
 ];
 
 export const TOPICS = [
@@ -133,6 +141,9 @@ export const TOPICS = [
   { id: 30, subjectId: 'eng', unitIndex: 1, unitEn: 'Unit 1 · Grammar & Vocabulary', unitTa: 'அலகு 1 · இலக்கணம் & சொற்களஞ்சியம்', en: 'Vocabulary, Synonyms, Antonyms & Idioms', ta: 'சொற்களஞ்சியம், எதிர்ச்சொல், ஒலிப்புச் சொற்கள் & மரபுத்தொடர்கள்' },
   { id: 31, subjectId: 'eng', unitIndex: 2, unitEn: 'Unit 2 · Comprehension & Literature', unitTa: 'அலகு 2 · பத்திப் புரிதல் & ஆங்கில இலக்கியம்', en: 'Reading Comprehension, Letters & Translation', ta: 'பத்திப் புரிதல், கடிதங்கள் & மொழிபெயர்ப்பு' },
   { id: 32, subjectId: 'eng', unitIndex: 2, unitEn: 'Unit 2 · Comprehension & Literature', unitTa: 'அலகு 2 · பத்திப் புரிதல் & ஆங்கில இலக்கியம்', en: 'Literature: Prose, Poetry & Literary Works', ta: 'ஆங்கில இலக்கியம்: உரைநடை, கவிதை & படைப்புகள்' },
+
+  // General Tamil (tam)
+  { id: 33, subjectId: 'tam', unitIndex: 1, unitEn: 'Unit 1 · Grammar & Literature', unitTa: 'அலகு 1 · இலக்கணம் & இலக்கியம்', en: 'Tamil Eligibility, Grammar & Literature', ta: 'தமிழ் தகுதி, இலக்கணம் & இலக்கியம்' },
 ];
 
 const SEED_QUESTIONS = [
@@ -473,8 +484,63 @@ export async function initMemoryStore() {
   appendPaper([...APPGR_II_2025_PART_A, ...APPGR_II_2025_PART_B], 'APPGR25', 'APPGR-II/2025', 2025);
   appendPaper([...CCSE_2026_PART_AB, ...CCSE_2026_PART_C], 'CCSE26', 'CCSE2-2AE/2026', 2026);
 
+  // Load Group 4 CSVs from B:\tnpsc questions\TNPSC Group 4 CSVs
+  const group4CsvDir = process.env.GROUP4_CSV_DIR || 'B:\\tnpsc questions\\TNPSC Group 4 CSVs';
+  if (fs.existsSync(group4CsvDir)) {
+    const mapCsvSubject = (row) => {
+      const sub = String(row.subject_en || '').toLowerCase();
+      const tid = String(row.topicId || '').toLowerCase();
+      if (tid.includes('ge') || sub.includes('english')) return { subjectId: 'eng', topicId: 29 };
+      if (tid.includes('gt') || sub.includes('tamil')) return { subjectId: 'tam', topicId: 33 };
+      if (sub.includes('aptitude') || sub.includes('math') || tid.includes('apt')) return { subjectId: 'apt', topicId: 18 };
+      if (sub.includes('polity') || tid.includes('pol')) return { subjectId: 'pol', topicId: 4 };
+      if (sub.includes('economy') || tid.includes('eco')) return { subjectId: 'eco', topicId: 15 };
+      if (sub.includes('history') || sub.includes('movement') || tid.includes('inm')) return { subjectId: 'inm', topicId: 7 };
+      if (sub.includes('science') || tid.includes('sci')) return { subjectId: 'sci', topicId: 1 };
+      return { subjectId: 'geo', topicId: 13 };
+    };
+
+    const csvFiles = fs.readdirSync(group4CsvDir).filter((f) => f.toLowerCase().endsWith('.csv')).sort();
+    for (const file of csvFiles) {
+      const rows = await new Promise((resolve, reject) => {
+        const out = [];
+        fs.createReadStream(path.join(group4CsvDir, file))
+          .pipe(csvParser())
+          .on('data', (r) => out.push(r))
+          .on('end', () => resolve(out))
+          .on('error', reject);
+      });
+      const prefix = file.replace(/\.csv$/i, '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10).toUpperCase();
+      const items = rows.map((row, idx) => {
+        const mapped = mapCsvSubject(row);
+        const diff = String(row.difficulty || 'MEDIUM').toUpperCase();
+        return {
+          qNo: idx + 1,
+          topicId: mapped.topicId,
+          subjectId: mapped.subjectId,
+          difficulty: ['EASY', 'MEDIUM', 'HARD'].includes(diff) ? diff : 'MEDIUM',
+          en: row.question_en || row.question_ta || '',
+          ta: row.question_ta || row.question_en || '',
+          options: [
+            { key: 'A', en: row.optionA_en || row.optionA_ta || '', ta: row.optionA_ta || row.optionA_en || '' },
+            { key: 'B', en: row.optionB_en || row.optionB_ta || '', ta: row.optionB_ta || row.optionB_en || '' },
+            { key: 'C', en: row.optionC_en || row.optionC_ta || '', ta: row.optionC_ta || row.optionC_en || '' },
+            { key: 'D', en: row.optionD_en || row.optionD_ta || '', ta: row.optionD_ta || row.optionD_en || '' },
+          ],
+          correct: String(row.correctOption || 'A').trim().toUpperCase(),
+          expEn: row.explanation_en || null,
+          expTa: row.explanation_ta || null,
+          year: Number(row.yearTag) || 2024,
+        };
+      });
+      const year = items[0]?.year || 2024;
+      appendPaper(items, `G4_${prefix}`, file.replace(/\.csv$/i, ''), year);
+    }
+  }
+
   // 3. Seed default admin & demo learner so Admin login and quick testing work immediately
   const adminPassword = await bcrypt.hash('Admin@123', 10);
+  const palaniPassword = await bcrypt.hash('palani#@2026', 10);
   const learnerPassword = await bcrypt.hash('user1234', 10);
 
   memoryStore.users.push(
@@ -487,6 +553,20 @@ export async function initMemoryStore() {
       role: 'ADMIN',
       status: 'ACTIVE',
       targetExamId: 'g2',
+      createdAt: new Date().toISOString(),
+      streakDays: 0,
+      lastActiveDate: null,
+      missedQuestionIds: new Set(),
+    },
+    {
+      id: 'usr-admin-2',
+      fullName: 'Palani Admin',
+      email: 'palani3378@gmail.com',
+      mobile: '9000000002',
+      password: palaniPassword,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      targetExamId: 'g4',
       createdAt: new Date().toISOString(),
       streakDays: 0,
       lastActiveDate: null,
