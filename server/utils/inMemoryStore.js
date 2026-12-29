@@ -484,8 +484,9 @@ export async function initMemoryStore() {
   appendPaper([...APPGR_II_2025_PART_A, ...APPGR_II_2025_PART_B], 'APPGR25', 'APPGR-II/2025', 2025);
   appendPaper([...CCSE_2026_PART_AB, ...CCSE_2026_PART_C], 'CCSE26', 'CCSE2-2AE/2026', 2026);
 
-  // Load Group 4 CSVs from B:\tnpsc questions\TNPSC Group 4 CSVs
-  const group4CsvDir = process.env.GROUP4_CSV_DIR || 'B:\\tnpsc questions\\TNPSC Group 4 CSVs';
+  // Load Group 4 CSVs from repo seeds/group4_csvs (or local B:\tnpsc questions\TNPSC Group 4 CSVs)
+  const repoCsvDir = path.resolve(__dirname, '../seeds/group4_csvs');
+  const group4CsvDir = process.env.GROUP4_CSV_DIR || (fs.existsSync(repoCsvDir) ? repoCsvDir : 'B:\\tnpsc questions\\TNPSC Group 4 CSVs');
   if (fs.existsSync(group4CsvDir)) {
     const mapCsvSubject = (row) => {
       const sub = String(row.subject_en || '').toLowerCase();
