@@ -29,9 +29,18 @@ function computeSubjectPct(userId, subjectId) {
   return totalQ > 0 ? Math.round((totalC / totalQ) * 100) : 0;
 }
 
+function matchesExam(q, examId) {
+  if (!examId) return true;
+  return !q.examIds || q.examIds.includes(examId);
+}
+
 router.get('/exams', optionalAuth, (req, res) => {
   const userId = req.user?.id || null;
-  const exams = memoryStore.exams.map((exam) => {
+  const rawExams =
+    req.user?.targetExamId === 'g4'
+      ? memoryStore.exams.filter((e) => e.id === 'g4')
+      : memoryStore.exams;
+  const exams = rawExams.map((exam) => {
     const { quizzes, pct } = computeExamStats(userId, exam.id);
     return {
       id: exam.id,
@@ -48,11 +57,14 @@ router.get('/exams', optionalAuth, (req, res) => {
 router.get('/exams/:examId/subjects', optionalAuth, (req, res) => {
   const { examId } = req.params;
   const userId = req.user?.id || null;
+  const effectiveExamId = req.user?.targetExamId === 'g4' ? 'g4' : examId;
 
   const subjects = memoryStore.subjects
-    .filter((s) => s.examIds.includes(examId))
+    .filter((s) => s.examIds.includes(effectiveExamId))
     .map((s) => {
-      const qs = memoryStore.questions.filter((q) => q.isActive && q.subjectId === s.id);
+      const qs = memoryStore.questions.filter(
+        (q) => q.isActive && q.subjectId === s.id && matchesExam(q, effectiveExamId)
+      );
       const pyq = qs.filter((q) => q.pyqYear !== null).length;
       return {
         id: s.id,
@@ -68,12 +80,15 @@ router.get('/exams/:examId/subjects', optionalAuth, (req, res) => {
   res.json({ subjects });
 });
 
-router.get('/subjects/:subjectId/topics', (req, res) => {
+router.get('/subjects/:subjectId/topics', optionalAuth, (req, res) => {
   const { subjectId } = req.params;
+  const examId = req.user?.targetExamId === 'g4' ? 'g4' : req.query.examId || null;
   const topics = memoryStore.topics
     .filter((t) => t.subjectId === subjectId)
     .map((t) => {
-      const qs = memoryStore.questions.filter((q) => q.isActive && q.topicId === t.id);
+      const qs = memoryStore.questions.filter(
+        (q) => q.isActive && q.topicId === t.id && matchesExam(q, examId)
+      );
       const pyq = qs.filter((q) => q.pyqYear !== null).length;
       return {
         id: t.id,
@@ -87,13 +102,16 @@ router.get('/subjects/:subjectId/topics', (req, res) => {
   res.json({ topics });
 });
 
-router.get('/subjects/:subjectId/units', (req, res) => {
+router.get('/subjects/:subjectId/units', optionalAuth, (req, res) => {
   const { subjectId } = req.params;
+  const examId = req.user?.targetExamId === 'g4' ? 'g4' : req.query.examId || null;
   const subjectTopics = memoryStore.topics.filter((t) => t.subjectId === subjectId);
 
   const unitMap = new Map();
   for (const t of subjectTopics) {
-    const qs = memoryStore.questions.filter((q) => q.isActive && q.topicId === t.id);
+    const qs = memoryStore.questions.filter(
+      (q) => q.isActive && q.topicId === t.id && matchesExam(q, examId)
+    );
     const pyq = qs.filter((q) => q.pyqYear !== null).length;
     const topicPayload = {
       id: t.id,

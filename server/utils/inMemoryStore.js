@@ -435,6 +435,7 @@ export async function initMemoryStore() {
       memoryTipTa: null,
       samacheerRef: q.samacheerRef || null,
       pyqYear: q.pyqYear || null,
+      examIds: q.examIds || ['g1', 'g2', 'g4'],
       isActive: true,
       flagCount: 0,
     });
@@ -448,7 +449,7 @@ export async function initMemoryStore() {
 
   const seenPrompts = new Set(memoryStore.questions.map((q) => normalizePrompt(q.en)));
 
-  const appendPaper = (items, codePrefix, paperLabel, pyqYear) => {
+  const appendPaper = (items, codePrefix, paperLabel, pyqYear, examIds = ['g1', 'g2', 'g4']) => {
     for (const item of items) {
       const sig = `${pyqYear}:${normalizePrompt(item.en)}`;
       if (seenPrompts.has(sig)) continue;
@@ -475,14 +476,15 @@ export async function initMemoryStore() {
         memoryTipTa: null,
         samacheerRef: `TNPSC ${paperLabel} · Q${item.qNo}`,
         pyqYear,
+        examIds,
         isActive: true,
         flagCount: 0,
       });
     }
   };
 
-  appendPaper([...APPGR_II_2025_PART_A, ...APPGR_II_2025_PART_B], 'APPGR25', 'APPGR-II/2025', 2025);
-  appendPaper([...CCSE_2026_PART_AB, ...CCSE_2026_PART_C], 'CCSE26', 'CCSE2-2AE/2026', 2026);
+  appendPaper([...APPGR_II_2025_PART_A, ...APPGR_II_2025_PART_B], 'APPGR25', 'APPGR-II/2025', 2025, ['g2']);
+  appendPaper([...CCSE_2026_PART_AB, ...CCSE_2026_PART_C], 'CCSE26', 'CCSE2-2AE/2026', 2026, ['g2']);
 
   // Load Group 4 CSVs from repo seeds/group4_csvs (or local B:\tnpsc questions\TNPSC Group 4 CSVs)
   const repoCsvDir = path.resolve(__dirname, '../seeds/group4_csvs');
@@ -535,7 +537,7 @@ export async function initMemoryStore() {
         };
       });
       const year = items[0]?.year || 2024;
-      appendPaper(items, `G4_${prefix}`, file.replace(/\.csv$/i, ''), year);
+      appendPaper(items, `G4_${prefix}`, file.replace(/\.csv$/i, ''), year, ['g4']);
     }
   }
 

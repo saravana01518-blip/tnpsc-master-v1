@@ -140,7 +140,10 @@ router.post('/sessions', optionalAuth, (req, res, next) => {
       100
     );
 
-    let pool = memoryStore.questions.filter((q) => q.isActive);
+    const effectiveExamId = req.user?.targetExamId === 'g4' ? 'g4' : examId;
+    let pool = memoryStore.questions.filter(
+      (q) => q.isActive && (!effectiveExamId || !q.examIds || q.examIds.includes(effectiveExamId))
+    );
 
     if (topicId !== null && topicId !== undefined) {
       pool = pool.filter((q) => q.topicId === Number(topicId));
@@ -157,7 +160,9 @@ router.post('/sessions', optionalAuth, (req, res, next) => {
     }
 
     if (pool.length === 0) {
-      pool = memoryStore.questions.filter((q) => q.isActive);
+      pool = memoryStore.questions.filter(
+        (q) => q.isActive && (!effectiveExamId || !q.examIds || q.examIds.includes(effectiveExamId))
+      );
     }
 
     const picked = shuffle(pool).slice(0, desiredCount);
