@@ -32,10 +32,11 @@ interface Props {
   onBack?: () => void;
   /** Learner only: Profile is a tab, reached and left through the bottom bar. */
   onTab?: (tab: LearnerTab) => void;
+  onUserUpdated?: (user: User) => void;
   onLogout: () => void;
 }
 
-export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTab, onLogout }: Props) {
+export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTab, onUserUpdated, onLogout }: Props) {
   const L = STRINGS[lang];
   const [stats, setStats] = useState<Stats | null>(null);
   const [prefs, setPrefs] = useState<Preferences | null>(null);
@@ -45,6 +46,7 @@ export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTa
   // one".
   const [countDraft, setCountDraft] = useState<string | null>(null);
   const [exams, setExams] = useState<Exam[]>([]);
+  const [savingExam, setSavingExam] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmLogout, setConfirmLogout] = useState(false);
 
@@ -98,8 +100,19 @@ export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTa
     }
   }
 
-  const targetExam = exams.find((e) => e.id === user.targetExamId);
-  const examName = targetExam ? (lang === 'ta' ? targetExam.ta : targetExam.en) : L.notSet;
+  async function changeTargetExam(nextExamId: string) {
+    if (!nextExamId || nextExamId === user.targetExamId || savingExam) return;
+    setSavingExam(true);
+    setError(null);
+    try {
+      const updated = await api.setTargetExam(nextExamId);
+      onUserUpdated?.(updated);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : L.saveFailed);
+    } finally {
+      setSavingExam(false);
+    }
+  }
 
   const memberSince = new Date(user.createdAt).toLocaleDateString(
     lang === 'ta' ? 'ta-IN' : 'en-IN',
@@ -198,7 +211,42 @@ export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTa
         </div>
         <DetailRow lang={lang} label={L.emailRow} value={user.email} />
         <DetailRow lang={lang} label={L.mobileRow} value={user.mobile} />
-        <DetailRow lang={lang} label={L.targetExamRow} value={examName} />
+        <SettingRow
+          lang={lang}
+          label={L.targetExamRow}
+          hint={
+            user.targetExamId === 'g4'
+              ? lang === 'ta'
+                ? 'குரூப் 4 & VAO வினாக்கள் மட்டும் காட்டப்படும்'
+                : 'Showing Group 4 & VAO questions only'
+              : undefined
+          }
+          control={
+            <select
+              aria-label={L.targetExamRow}
+              value={user.targetExamId ?? ''}
+              disabled={savingExam || exams.length === 0}
+              onChange={(e) => void changeTargetExam(e.target.value)}
+              style={{
+                padding: '6px 10px',
+                borderRadius: 8,
+                border: '1px solid var(--tm-border)',
+                background: 'var(--tm-card)',
+                color: 'var(--tm-text)',
+                fontFamily: fontFor(lang),
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              {exams.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {lang === 'ta' ? ex.ta : ex.en}
+                </option>
+              ))}
+            </select>
+          }
+        />
         <DetailRow lang={lang} label={L.memberSince} value={memberSince} last />
       </div>
 

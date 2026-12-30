@@ -36,11 +36,7 @@ function matchesExam(q, examId) {
 
 router.get('/exams', optionalAuth, (req, res) => {
   const userId = req.user?.id || null;
-  const rawExams =
-    req.user?.targetExamId === 'g4'
-      ? memoryStore.exams.filter((e) => e.id === 'g4')
-      : memoryStore.exams;
-  const exams = rawExams.map((exam) => {
+  const exams = memoryStore.exams.map((exam) => {
     const { quizzes, pct } = computeExamStats(userId, exam.id);
     return {
       id: exam.id,

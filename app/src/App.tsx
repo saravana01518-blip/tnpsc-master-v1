@@ -245,6 +245,7 @@ export default function App() {
         setLang={changeLang}
         dark={dark}
         setDark={changeDark}
+        onUserUpdated={setUser}
         // An admin opens Profile from the panel and needs a way back; for a
         // learner it is a tab, so the bottom bar replaces the back arrow.
         onBack={user.role === 'ADMIN' ? () => setProfileOpen(false) : undefined}
