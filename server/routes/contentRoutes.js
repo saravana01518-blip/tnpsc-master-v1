@@ -53,7 +53,7 @@ router.get('/exams', optionalAuth, (req, res) => {
 router.get('/exams/:examId/subjects', optionalAuth, (req, res) => {
   const { examId } = req.params;
   const userId = req.user?.id || null;
-  const effectiveExamId = req.user?.targetExamId === 'g4' ? 'g4' : examId;
+  const effectiveExamId = req.user?.targetExamId || examId;
 
   const subjects = memoryStore.subjects
     .filter((s) => s.examIds.includes(effectiveExamId))
@@ -78,7 +78,7 @@ router.get('/exams/:examId/subjects', optionalAuth, (req, res) => {
 
 router.get('/subjects/:subjectId/topics', optionalAuth, (req, res) => {
   const { subjectId } = req.params;
-  const examId = req.user?.targetExamId === 'g4' ? 'g4' : req.query.examId || null;
+  const examId = req.query.examId || req.user?.targetExamId || null;
   const topics = memoryStore.topics
     .filter((t) => t.subjectId === subjectId)
     .map((t) => {
@@ -100,7 +100,7 @@ router.get('/subjects/:subjectId/topics', optionalAuth, (req, res) => {
 
 router.get('/subjects/:subjectId/units', optionalAuth, (req, res) => {
   const { subjectId } = req.params;
-  const examId = req.user?.targetExamId === 'g4' ? 'g4' : req.query.examId || null;
+  const examId = req.query.examId || req.user?.targetExamId || null;
   const subjectTopics = memoryStore.topics.filter((t) => t.subjectId === subjectId);
 
   const unitMap = new Map();

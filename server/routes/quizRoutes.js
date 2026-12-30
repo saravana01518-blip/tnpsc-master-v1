@@ -140,7 +140,7 @@ router.post('/sessions', optionalAuth, (req, res, next) => {
       100
     );
 
-    const effectiveExamId = req.user?.targetExamId === 'g4' ? 'g4' : examId;
+    const effectiveExamId = req.user?.targetExamId || examId;
     let pool = memoryStore.questions.filter(
       (q) => q.isActive && (!effectiveExamId || !q.examIds || q.examIds.includes(effectiveExamId))
     );

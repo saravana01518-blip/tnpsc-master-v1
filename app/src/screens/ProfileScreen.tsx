@@ -215,11 +215,13 @@ export function ProfileScreen({ user, lang, setLang, dark, setDark, onBack, onTa
           lang={lang}
           label={L.targetExamRow}
           hint={
-            user.targetExamId === 'g4'
-              ? lang === 'ta'
-                ? 'குரூப் 4 & VAO வினாக்கள் மட்டும் காட்டப்படும்'
-                : 'Showing Group 4 & VAO questions only'
-              : undefined
+            (() => {
+              const selected = exams.find((ex) => ex.id === user.targetExamId);
+              if (!selected) return undefined;
+              return lang === 'ta'
+                ? `${selected.ta} வினாக்கள் மட்டும் காட்டப்படும்`
+                : `Showing ${selected.en} questions only`;
+            })()
           }
           control={
             <select
